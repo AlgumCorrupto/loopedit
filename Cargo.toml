@@ -1,0 +1,29 @@
+[package]
+name = "loopedit"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# eframe's defaults also enable accesskit (accessibility) and web_screen_reader;
+# we only need the GL backend, the bundled fonts and X11.
+# NOTE: winit's Wayland support and glutin's extra backends cannot be switched off
+# from here: eframe's `glow` feature pulls in glutin / glutin-winit with their
+# default features, and Cargo features can only be added, never removed, by a
+# downstream crate.
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow", "x11"] }
+# We decode with symphonia ourselves; rodio is only used for output.
+rodio = { version = "0.20", default-features = false }
+rfd = "0.15"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "ogg", "vorbis", "wav", "pcm"] }
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+opt-level = 3        # use "s" if you care more about binary size than speed
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+incremental = false
